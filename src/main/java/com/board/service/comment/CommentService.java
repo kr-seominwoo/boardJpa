@@ -27,9 +27,11 @@ public class CommentService {
 
     @Transactional
     public CommentDTO createComment(Member member, CommentForm commentForm) {
-        Comment comment = null;
         Long id = commentRepository.insertComment(member, commentForm);
-        comment = commentRepository.findOne(id);
+        List<Long> parentIds = commentRepository.findAllParentIdsToRoot(id);
+        commentRepository.incrementReplyCountAllParent(parentIds);
+
+        Comment comment = commentRepository.findOne(id);
 		return new CommentDTO(comment);
     }
 

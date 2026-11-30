@@ -20,6 +20,7 @@ import java.util.Date;
 						@ColumnResult(name="likes" , type = Integer.class),
 						@ColumnResult(name="dislike", type = Integer.class),
 						@ColumnResult(name="level", type = Integer.class),
+						@ColumnResult(name="reply_count", type = Integer.class),
 						@ColumnResult(name="blind", type = Integer.class)
 				}
 		)
@@ -38,6 +39,7 @@ public class Comment {
 	private Date regdate;
 	private int likes;
 	private int dislike;
+	private int replyCount;
 	private int blind;
 
 	public Comment() {
@@ -86,6 +88,10 @@ public class Comment {
 
 	public int getDislike() {
 		return dislike;
+	}
+
+	public int getReplyCount() {
+		return replyCount;
 	}
 
 	public int getBlind() {

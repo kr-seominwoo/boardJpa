@@ -41,6 +41,18 @@ public class JPACommentRepository implements CommentRepository {
     }
 
     @Override
+    public List<Long> findAllParentIdsToRoot(Long commentId) {
+        String sql = "with recursive temp(id) as ( \n" +
+                " select c.parent_id from comment c where c.id =:commentId and c.parent_id != 0 \n" +
+                " union all \n" +
+                " select c.parent_id from comment c inner join temp as prev on c.id = prev.id and c.parent_id != 0 \n" +
+                ") select id from temp";
+        return em.createNativeQuery(sql, Long.class)
+                .setParameter("commentId", commentId)
+                .getResultList();
+    }
+
+    @Override
     public List<CommentDTO> findComments(Long postId, int page) {
         String sql = "select c from comment c where c.postId =:postId and c.parentId = 0 order by c.regdate desc";
         List<Comment> list = em.createQuery(sql, Comment.class)
@@ -115,7 +127,7 @@ public class JPACommentRepository implements CommentRepository {
 //                + "_COMMENT WHERE POST_ID = ? AND PARENT_ID = 0";
 
         long count = 0L;
-
+//
 
         return count;
     }
@@ -149,6 +161,18 @@ public class JPACommentRepository implements CommentRepository {
 
 
         return result;
+    }
+
+    @Override
+    public void incrementReplyCountAllParent(List<Long> parentIds) {
+        if (parentIds.isEmpty()) {
+            return;
+        }
+
+        String sql = "UPDATE comment c set c.replyCount = c.replyCount + 1 where c.id in :parentIds";
+        em.createQuery(sql)
+                .setParameter("parentIds", parentIds)
+                .executeUpdate();
     }
 
     @Override

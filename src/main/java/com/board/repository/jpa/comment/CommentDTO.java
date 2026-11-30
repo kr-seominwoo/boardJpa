@@ -14,9 +14,10 @@ public class CommentDTO {
 	private final Date regdate;
 	private final int likes;
 	private final int dislike;
+	private final int replyCount;
 	private final int blind;
 
-	public CommentDTO(Long id, Long parentId, String memberId, String writer, String content, Date regdate, int likes, int dislike, int blind) {
+	public CommentDTO(Long id, Long parentId, String memberId, String writer, String content, Date regdate, int likes, int dislike, int replyCount, int blind) {
 		this.id = id;
 		this.parentId = parentId;
 		this.memberId = memberId;
@@ -25,6 +26,7 @@ public class CommentDTO {
 		this.regdate = regdate;
 		this.likes = likes;
 		this.dislike = dislike;
+		this.replyCount = replyCount;
 		this.blind = blind;
 	}
 
@@ -37,6 +39,7 @@ public class CommentDTO {
 		this.regdate = from.getRegdate();
 		this.likes = from.getLikes();
 		this.dislike = from.getDislike();
+		this.replyCount = from.getReplyCount();
 		this.blind = from.getBlind();
 	}
 

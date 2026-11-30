@@ -12,6 +12,7 @@ import com.board.repository.jpa.comment.CommentDTO;
 public interface CommentRepository {
 	Long insertComment(Member member, CommentForm commentForm);
 	Comment findOne(Long commentId);
+	List<Long> findAllParentIdsToRoot(Long commentId);
 	List<CommentDTO> findComments(Long postId, int page);
 	List<CommentDTO> findReplyComments(Long postId, Long parentId);
 	Map<Long, Integer> findCounts(List<Post> postList, String category);
@@ -20,5 +21,6 @@ public interface CommentRepository {
 	int findCount(String category, String column, Long commentId);
 	int updateCount(String category, String column, Long commentId);
 	int updateContent(String category, Long commentId, String content);
+	void incrementReplyCountAllParent(List<Long> parentIds);
 	int deleteComment(String category, Long commentId);
 }
