@@ -43,7 +43,7 @@ public class JPACommentRepository implements CommentRepository {
     @Override
     public List<Long> findAllParentIdsToRoot(Long commentId) {
         String sql = "with recursive temp(id) as ( \n" +
-                " select c.parent_id from comment c where c.id =:commentId and c.parent_id != 0 \n" +
+                " select c.parent_id from comment c where c.id = :commentId and c.parent_id != 0 \n" +
                 " union all \n" +
                 " select c.parent_id from comment c inner join temp as prev on c.id = prev.id and c.parent_id != 0 \n" +
                 ") select id from temp";
@@ -54,23 +54,32 @@ public class JPACommentRepository implements CommentRepository {
 
     @Override
     public List<CommentDTO> findComments(Long postId, int page) {
-        String sql = "select c from comment c where c.postId =:postId and c.parentId = 0 order by c.regdate desc";
+        String sql = "select c from comment c where c.postId = :postId and c.parentId = 0 order by c.regdate desc";
         List<Comment> list = em.createQuery(sql, Comment.class)
                 .setParameter("postId", postId)
                 .setFirstResult((int)((page - 1) * CommentConst.COUNT_PER_PAGE))
                 .setMaxResults(CommentConst.COUNT_PER_PAGE)
                 .getResultList();
 
-        List<CommentDTO> result = new ArrayList<>();
-        for (Comment c : list) {
-            result.add(new CommentDTO(c));
-        }
-
-        return result;
+        return list.stream()
+                .map(CommentDTO::new)
+                .toList();
     }
 
     @Override
     public List<CommentDTO> findReplyComments(Long postId, Long parentId) {
+        String sql = "select c from comment c where c.postId = :postId and c.parentId = :parentId order by c.id asc";
+        List<Comment> list = em.createQuery(sql, Comment.class)
+                .setParameter("postId", postId)
+                .setParameter("parentId", parentId)
+                .getResultList();
+
+        return list.stream()
+                .map(CommentDTO::new)
+                .toList();
+
+/*      전체 대댓글 불러오기 sql 불필요시 삭제
+
         String sql = "select c.*, temp.level from comment c , ( \n" +
                 "with recursive temp(id, parentId, path, level) as ( \n" +
                 " select c.id, c.parent_id, concat(LPAD(0, 10, '0'), '/', LPAD(c.id, 10, '0')) as path, 1 as level from comment c where c.parent_id=:parentId and c.post_id=:postId \n" +
@@ -85,7 +94,7 @@ public class JPACommentRepository implements CommentRepository {
 
         return list.stream()
                 .map(CommentDTO.class::cast)
-                .toList();
+                .toList();*/
     }
 
     @Override
