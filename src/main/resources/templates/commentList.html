@@ -23,6 +23,5 @@
         <li th:if="${lastPage > end}" id="next"  class="page" onclick="loadComment('${category}', ${postId}, ${end + 1})">&gt;</li>
     </ul>
 </div>
-<div class="hidden">``</div>
 <div th:replace="~{/commentWriter :: CommentWriterFragment(member=${member}, comment=${comment}, parentId=0, hidden='')}"></div>
 </html>
