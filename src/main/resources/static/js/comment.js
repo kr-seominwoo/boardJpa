@@ -8,7 +8,9 @@ function toggleReplyWriter(target) {
 	}
 }
 
-function loadComment(category, postId, page) {
+function loadComment(page) {
+    const category = $('#category').text();
+    const postId = $('#post_id').text();
 	const url = "/community/board/"+ category + "/" + postId +"/comment/list?page=" + page;
 	const commentBox = $(".comment_box");
 	commentBox.load(url);	
@@ -56,7 +58,8 @@ function addComment(target, parentId) {
 		dataType: 'html',
 		success : function(data) {
 		    if (parentId == 0) {
-		        loadComment(category, postId, 1);
+		        const commentPage = 1;
+		        loadComment(commentPage);
 		    } else {
 		        $(target).closest(".comment_writer").addClass("hidden");
 		        const replyList = $(target).closest(".comment_item").find(".comment_reply_list");
@@ -242,7 +245,6 @@ function dislike(button) {
 //}
 
 $(window).on('load', function() {
-	const category = $('#category').text();
-	const postId = $('#post_id').text();
-	loadComment(category, postId, 1);
+    const commentPage = 1;
+	loadComment(commentPage);
 })

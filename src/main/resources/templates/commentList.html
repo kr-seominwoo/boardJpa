@@ -12,15 +12,17 @@
 </ul>
 <div class="page_box">
     <ul>
-        <li th:if="${begin > 1}" id="prev" class="page" onclick="loadComment('${category}', ${postId}, ${begin - 1})">&lt;</li>
-        <li th:if="${begin <= end}" th:each="index : ${#numbers.sequence(begin, end)}" class="page" name="${index}" onclick="loadComment('${category}', ${postId}, ${index})">
+        <li th:if="${startPage > 1}" id="prev" class="page" th:onclick="|loadComment(${startPage - 1})|">&lt;</li>
+        <li th:if="${startPage <= endPage}" th:each="index : ${#numbers.sequence(startPage, endPage)}" class="page"
+            th:data-category="${category}"
+            th:onclick="|loadComment(${index})|">
             <strong th:if="${index == page}">[[${index}]]</strong>
             <th:block th:if="${index != page}">
                 [[${index}]]
             </th:block>
         </li>
 
-        <li th:if="${lastPage > end}" id="next"  class="page" onclick="loadComment('${category}', ${postId}, ${end + 1})">&gt;</li>
+        <li th:if="${lastPage > endPage}" id="next"  class="page" th:onclick="|loadComment(${endPage + 1})|">&gt;</li>
     </ul>
 </div>
 <div th:replace="~{/commentWriter :: CommentWriterFragment(member=${member}, comment=${comment}, parentId=0, hidden='')}"></div>

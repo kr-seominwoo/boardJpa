@@ -54,7 +54,7 @@ public class JPACommentRepository implements CommentRepository {
 
     @Override
     public List<CommentDTO> findComments(Long postId, int page) {
-        String sql = "select c from comment c where c.postId = :postId and c.parentId = 0 order by c.regdate desc";
+        String sql = "select c from comment c where c.postId = :postId and c.parentId = 0 order by c.id desc";
         List<Comment> list = em.createQuery(sql, Comment.class)
                 .setParameter("postId", postId)
                 .setFirstResult((int)((page - 1) * CommentConst.COUNT_PER_PAGE))
@@ -120,25 +120,19 @@ public class JPACommentRepository implements CommentRepository {
     }
 
     @Override
-    public Long findTotalCount(Long postId) {
-//        String sql = "SELECT COUNT(COMMENT_ID) AS COUNT FROM " + category + "_COMMENT WHERE POST_ID = ?";
-
-        long count = 0L;
-
-
-
-        return count;
+    public Long findTotalCommentCount(Long postId) {
+        String sql = "select count(c) from comment c where c.postId = :postId";
+        return em.createQuery(sql, Long.class)
+                .setParameter("postId", postId)
+                .getSingleResult();
     }
 
     @Override
-    public Long findTopTotalCount(Long postId) {
-//        String sql = "SELECT COUNT(COMMENT_ID) AS COUNT FROM " + category
-//                + "_COMMENT WHERE POST_ID = ? AND PARENT_ID = 0";
-
-        long count = 0L;
-//
-
-        return count;
+    public Long findRootCommentCount(Long postId) {
+        String sql = "select count(c) from comment c where c.postId = :postId and c.parentId = 0";
+        return em.createQuery(sql, Long.class)
+                .setParameter("postId", postId)
+                .getSingleResult();
     }
 
     @Override

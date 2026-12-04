@@ -118,23 +118,23 @@ public class CommentController {
 		Member member = LoginCheck.getMemberFromSession(request);
         model.addAttribute("member", member);
 
-		long total = commentService.findCommentTotal(category, postId);
-		long topTotal = commentService.findTopCommentTotal(category, postId);
 		List<CommentDTO> list = commentService.findComments(postId, page);
 
-		int last = (int) (topTotal % CommentConst.COUNT_PER_PAGE == 0 ? topTotal / CommentConst.COUNT_PER_PAGE
-				: topTotal / CommentConst.COUNT_PER_PAGE + 1);
-		int begin = ((int) Math.ceil((double) page / CommentConst.PAGER) - 1) * CommentConst.PAGER + 1;
-		int end = Math.min(last, begin + 4);
+		final long rootCommentCount = commentService.findRootCommentCount(postId);
+		final int lastPage = (int) (rootCommentCount % CommentConst.COUNT_PER_PAGE == 0 ? rootCommentCount / CommentConst.COUNT_PER_PAGE
+				: rootCommentCount / CommentConst.COUNT_PER_PAGE + 1);
+		final int startPage = ((int) Math.ceil((double) page / CommentConst.PAGER) - 1) * CommentConst.PAGER + 1;
+		final int endPage = Math.min(lastPage, startPage + 4);
 
-		model.addAttribute("commentTotal", total);
+		final long totalCommentCount = commentService.findTotalCommentCount(postId);
+		model.addAttribute("totalCommentCount", totalCommentCount);
 		model.addAttribute("commentList", list);
 		model.addAttribute("page", page);
 		model.addAttribute("category", category);
 		model.addAttribute("postId", postId);
-		model.addAttribute("begin", begin);
-		model.addAttribute("end", end);
-		model.addAttribute("lastPage", last);
+		model.addAttribute("startPage", startPage);
+		model.addAttribute("endPage", endPage);
+		model.addAttribute("lastPage", lastPage);
 		return "commentList";
 	}
 
@@ -151,8 +151,8 @@ public class CommentController {
 
 	@ResponseBody
 	@GetMapping("/total")
-	public Long commentTotal(@PathVariable String category, @PathVariable Long postId) {
-		return commentService.findCommentTotal(category, postId);
+	public Long commentTotal(@PathVariable Long postId) {
+		return commentService.findTotalCommentCount(postId);
 	}
 
 	@PostMapping("/likes")

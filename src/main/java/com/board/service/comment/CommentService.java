@@ -51,12 +51,12 @@ public class CommentService {
         return commentRepository.findCounts(postList, category);
     }
 
-    public Long findCommentTotal(String category, Long postId) {
-        return commentRepository.findTotalCount(postId);
+    public Long findTotalCommentCount(Long postId) {
+        return commentRepository.findTotalCommentCount(postId);
     }
 
-    public Long findTopCommentTotal(String category, Long postId) {
-        return commentRepository.findTopTotalCount(postId);
+    public Long findRootCommentCount(Long postId) {
+        return commentRepository.findRootCommentCount(postId);
     }
 
     public CommentDTO updateContent(Member member, String category, Long commentId, String content) {

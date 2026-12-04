@@ -16,8 +16,8 @@ public interface CommentRepository {
 	List<CommentDTO> findComments(Long postId, int page);
 	List<CommentDTO> findReplyComments(Long postId, Long parentId);
 	Map<Long, Integer> findCounts(List<Post> postList, String category);
-	Long findTotalCount(Long postId);
-	Long findTopTotalCount(Long postId);
+	Long findTotalCommentCount(Long postId);
+	Long findRootCommentCount(Long postId);
 	int findCount(String category, String column, Long commentId);
 	int updateCount(String category, String column, Long commentId);
 	int updateContent(String category, Long commentId, String content);
