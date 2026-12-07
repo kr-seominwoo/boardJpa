@@ -67,16 +67,23 @@ public class JPACommentRepository implements CommentRepository {
     }
 
     @Override
-    public List<CommentDTO> findReplyComments(Long postId, Long parentId) {
+    public SliceResult findReplyCommentsAndHasNext(Long postId, Long parentId, int page) {
         String sql = "select c from comment c where c.postId = :postId and c.parentId = :parentId order by c.id asc";
         List<Comment> list = em.createQuery(sql, Comment.class)
                 .setParameter("postId", postId)
                 .setParameter("parentId", parentId)
+                .setFirstResult((int)(page - 1) * CommentConst.COUNT_PER_PAGE)
+                .setMaxResults(CommentConst.COUNT_PER_PAGE + 1)
                 .getResultList();
 
-        return list.stream()
-                .map(CommentDTO::new)
-                .toList();
+        boolean hasNext = list.size() == CommentConst.COUNT_PER_PAGE + 1;
+        List<CommentDTO> result = new ArrayList<>(list.stream().map(CommentDTO::new).toList());
+        if (hasNext) {
+            result.remove(result.size() - 1);
+        }
+
+        return new SliceResult(result, hasNext);
+
 
 /*      전체 대댓글 불러오기 sql 불필요시 삭제
 

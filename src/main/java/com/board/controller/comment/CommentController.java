@@ -4,13 +4,12 @@ import java.io.IOException;
 import java.util.List;
 
 import com.board.repository.jpa.comment.CommentDTO;
+import com.board.repository.jpa.comment.SliceResult;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-import com.board.entity.Comment;
 import com.board.entity.Member;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -22,7 +21,6 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 
 import com.board.common.LoginCheck;
-import com.board.service.comment.CommentDTONode;
 import com.board.service.comment.CommentService;
 
 @Controller
@@ -138,14 +136,32 @@ public class CommentController {
 		return "commentList";
 	}
 
+//	@GetMapping("/reply/{commentId}")
+//	public String reply(@PathVariable String category, @PathVariable Long postId, @PathVariable long commentId,
+//			Model model, HttpServletRequest request) {
+//		Member member = LoginCheck.getMemberFromSession(request);
+//		model.addAttribute("member", member);
+//
+//		List<CommentDTO> list = commentService.findReplyComments(postId, commentId);
+//		model.addAttribute("list", list);
+//		return "replyCommentList";
+//	}
+
 	@GetMapping("/reply/{commentId}")
-	public String reply(@PathVariable String category, @PathVariable Long postId, @PathVariable long commentId,
-			Model model, HttpServletRequest request) {
+	public String reply(@PathVariable String category, @PathVariable Long postId, @PathVariable Long commentId, int page,
+						Model model, HttpServletRequest request) {
 		Member member = LoginCheck.getMemberFromSession(request);
 		model.addAttribute("member", member);
 
-		List<CommentDTO> list = commentService.findReplyComments(postId, commentId);
-		model.addAttribute("list", list);
+		SliceResult sliceResult = commentService.findReplyComments(postId, commentId, page);
+		if (sliceResult.hasNext()) {
+			model.addAttribute("nextPage", page + 1);
+		}
+		model.addAttribute("list", sliceResult.list());
+		model.addAttribute("hasNext", sliceResult.hasNext());
+		model.addAttribute("category", category);
+		model.addAttribute("postId", postId);
+		model.addAttribute("commentId", commentId);
 		return "replyCommentList";
 	}
 

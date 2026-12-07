@@ -17,9 +17,9 @@ function loadComment(page) {
 }
 
 function loadReply(target) {
-	const url = $(target).attr("url");
+	const url = $(target).attr("url") + "?page=1";
 	const replyList = $(target).closest(".comment_item").children().children().children(".comment_reply_list");
-	
+
 	if ($(target).is("[first]")) {
 		$(target).removeAttr("first")
 		replyList.load(url);
@@ -30,6 +30,20 @@ function loadReply(target) {
 			replyList.addClass("hidden");
 		}
 	}
+}
+
+function loadNextReply(target, page) {
+    const url = $(target).attr("url") + "?page=" + page;
+    const replyList = $(target).parent();
+    $(target).remove();
+    $.ajax({
+        type : 'get',
+        url : url,
+        dataType : 'html',
+        success : function(data) {
+            replyList.append(data);
+        }
+    });
 }
 
 function processError(response, category, postId) {
@@ -54,8 +68,8 @@ function addComment(target, parentId) {
 	$.ajax({
 		type : 'post',
 		url : url,
-		data: {"content" : content, "parentId" : parentId},
-		dataType: 'html',
+		data : {"content" : content, "parentId" : parentId},
+		dataType : 'html',
 		success : function(data) {
 		    if (parentId == 0) {
 		        const commentPage = 1;

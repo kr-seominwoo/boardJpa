@@ -11,6 +11,7 @@ import com.board.entity.Member;
 import com.board.entity.Post;
 
 import com.board.repository.jpa.comment.CommentDTO;
+import com.board.repository.jpa.comment.SliceResult;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
@@ -39,8 +40,8 @@ public class CommentService {
         return commentRepository.findComments(postId, page);
     }
 
-    public List<CommentDTO> findReplyComments(Long postId, Long parentId) {
-        return commentRepository.findReplyComments(postId, parentId);
+    public SliceResult findReplyComments(Long postId, Long parentId, int page) {
+        return commentRepository.findReplyCommentsAndHasNext(postId, parentId, page);
     }
 
     public Map<Long, Integer> findCommentCounts(List<Post> postList, String category) {

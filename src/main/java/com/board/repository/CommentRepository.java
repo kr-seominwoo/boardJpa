@@ -8,13 +8,14 @@ import com.board.entity.Comment;
 import com.board.entity.Member;
 import com.board.entity.Post;
 import com.board.repository.jpa.comment.CommentDTO;
+import com.board.repository.jpa.comment.SliceResult;
 
 public interface CommentRepository {
 	Long insertComment(Member member, CommentForm commentForm);
 	Comment findOne(Long commentId);
 	List<Long> findAllParentIdsToRoot(Long commentId);
 	List<CommentDTO> findComments(Long postId, int page);
-	List<CommentDTO> findReplyComments(Long postId, Long parentId);
+	SliceResult findReplyCommentsAndHasNext(Long postId, Long parentId, int page);
 	Map<Long, Integer> findCounts(List<Post> postList, String category);
 	Long findTotalCommentCount(Long postId);
 	Long findRootCommentCount(Long postId);
