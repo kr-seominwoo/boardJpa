@@ -59,14 +59,11 @@ public class CommentService {
         return commentRepository.findRootCommentCount(postId);
     }
 
-    public CommentDTO updateContent(Member member, String category, Long commentId, String content) {
-        CommentDTO result = null;
-        if (commentRepository.updateContent(category, commentId, content) == 1) {
-            Comment comment = commentRepository.findOne(commentId);
-            result = new CommentDTO(comment);
-        }
-
-        return result;
+    @Transactional
+    public CommentDTO updateContent(Long commentId, String content) {
+        Comment comment = commentRepository.findOne(commentId);
+        comment.changeContent(content);
+        return new CommentDTO(comment);
     }
 
     @Transactional

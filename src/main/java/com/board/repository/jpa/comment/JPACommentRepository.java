@@ -153,15 +153,6 @@ public class JPACommentRepository implements CommentRepository {
     }
 
     @Override
-    public int updateContent(String category, Long commentId, String content) {
-        String sql = "UPDATE " + category + "_COMMENT SET CONTENT = ? WHERE COMMENT_ID = ?";
-
-        int result = 0;
-
-        return result;
-    }
-
-    @Override
     public int updateCount(String category, String column, Long commentId) {
         String sql = "UPDATE " + category + "_COMMENT SET \"" + column + "\" = \"" + column + "\" + 1 "
                 + " WHERE COMMENT_ID = ?";

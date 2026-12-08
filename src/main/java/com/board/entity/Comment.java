@@ -98,6 +98,10 @@ public class Comment {
 		return blind;
 	}
 
+	public void changeContent(String content) {
+		this.content = content;
+	}
+
 	public void incrementLikes() {
 		this.likes += 1;
 	}

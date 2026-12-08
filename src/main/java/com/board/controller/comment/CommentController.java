@@ -202,7 +202,7 @@ public class CommentController {
 	}
 
 	@PostMapping("/update/{commentId}")
-	public ModelAndView update(@PathVariable String category, @PathVariable Long commentId, String content, ModelAndView mv,
+	public ModelAndView update(@PathVariable Long commentId, String content, ModelAndView mv,
 			HttpServletRequest request, HttpServletResponse response) throws IOException {
 		Member member = LoginCheck.getMemberFromSession(request);
 		if (!LoginCheck.isLoggedIn(member)) {
@@ -219,14 +219,7 @@ public class CommentController {
 			return mv;
 		}
 
-		CommentDTO comment = commentService.updateContent(member, category, commentId, content);
-		if (comment == null) {
-			mv.setStatus(HttpStatus.INTERNAL_SERVER_ERROR);
-			mv.addObject("message", CommentErrorMessage.SERVER_ERROR);
-			mv.setViewName("error");
-			return mv;
-		}
-
+		CommentDTO comment = commentService.updateContent(commentId, content);
 		mv.addObject("comment", comment);
 		mv.addObject("member", member);
 		mv.setViewName("comment");
