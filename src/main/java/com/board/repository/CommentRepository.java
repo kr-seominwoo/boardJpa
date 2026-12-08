@@ -22,5 +22,5 @@ public interface CommentRepository {
 	int findCount(String category, String column, Long commentId);
 	int updateCount(String category, String column, Long commentId);
 	void incrementReplyCountAllParent(List<Long> parentIds);
-	int deleteComment(String category, Long commentId);
+	void decrementAllParentReplyCount(List<Long> parentIds);
 }

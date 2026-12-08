@@ -32,7 +32,7 @@ public class CommentService {
         commentRepository.incrementReplyCountAllParent(parentIds);
 
         Comment comment = commentRepository.findOne(id);
-		return new CommentDTO(comment);
+        return new CommentDTO(comment);
     }
 
     public List<CommentDTO> findComments(Long postId, int page) {
@@ -81,14 +81,11 @@ public class CommentService {
     }
 
     @Transactional
-    public int deleteComment(Member member, Long commentId) {
-        if (isMyComment(member, commentId)) {
-            Comment comment = commentRepository.findOne(commentId);
-            comment.blindComment();
-            return 1;
-        }
-
-        return 0;
+    public void deleteComment(Long commentId) {
+        Comment comment = commentRepository.findOne(commentId);
+        comment.blindComment();
+        List<Long> allParentIdsToRoot = commentRepository.findAllParentIdsToRoot(commentId);
+        commentRepository.decrementAllParentReplyCount(allParentIdsToRoot);
     }
 
     public boolean isMyComment(Member member, Long commentId) {

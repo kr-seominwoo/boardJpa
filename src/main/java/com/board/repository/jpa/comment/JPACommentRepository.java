@@ -177,12 +177,14 @@ public class JPACommentRepository implements CommentRepository {
     }
 
     @Override
-    public int deleteComment(String category, Long commentId) {
-        String sql = "UPDATE " + category + "_COMMENT SET BLIND = 1 WHERE COMMENT_ID = ?";
+    public void decrementAllParentReplyCount(List<Long> parentIds) {
+        if (parentIds.isEmpty()) {
+            return;
+        }
 
-        int result = 0;
-
-
-        return result;
+        String sql = "UPDATE comment c set c.replyCount = c.replyCount - 1 where c.id in :parentIds";
+        em.createQuery(sql)
+                .setParameter("parentIds", parentIds)
+                .executeUpdate();
     }
 }
